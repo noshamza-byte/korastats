@@ -1,0 +1,31 @@
+name: KoraStats Test
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test Football API
+        env:
+          API_KEY: ${{ secrets.FOOTBALL_API_KEY }}
+        run: |
+          node <<'JS'
+          (async () => {
+            const key = process.env.API_KEY.trim();
+            if (!key) throw Error("Missing API key");
+            const url = "https://v3.football.api-sports.io/fixtures?date=2026-12-19&timezone=Africa%2FAlgiers";
+            const res = await fetch(url, {
+              headers: {"x-apisports-key": key}
+            });
+            const data = await res.json();
+            console.log("HTTP:", res.status);
+            console.log("Matches:", data.results);
+            const errors = Object.keys(data.errors || {});
+            console.log("Errors:", errors);
+            if (!res.ok || errors.length) process.exit(1);
+          })();
+          JS
