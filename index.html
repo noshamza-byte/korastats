@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081410">
+<title>KoraStats | كورة ستاتس</title>
+<meta name="description" content="نتائج المباريات وإحصائيات اللاعبين ومقارنة الأندية والمنتخبات">
+<style>
+*{box-sizing:border-box}
+:root{
+--bg:#080f17;
+--card:#121e2b;
+--text:#f4f7fa;
+--muted:#99aabd;
+--line:#253548;
+--green:#20e59a;
+--blue:#52a6ff;
+}
+body.light{
+--bg:#eef3f7;
+--card:#fff;
+--text:#122133;
+--muted:#52657b;
+--line:#dbe3ee;
+--green:#00885a;
+--blue:#286bd4;
+}
+body{
+margin:0;
+background:var(--bg);
+color:var(--text);
+font-family:Arial,Tahoma,sans-serif;
+padding-bottom:85px;
+}
+header{
+background:var(--card);
+border-bottom:1px solid var(--line);
+position:sticky;
+top:0;
+z-index:9;
+}
+.top{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:16px;
+max-width:1000px;
+margin:auto;
+gap:8px;
+}
+.logo{
+font-size:24px;
+font-weight:900;
+direction:ltr;
+white-space:nowrap;
+}
+.logo span{color:var(--green)}
+button,select,input{
+font:inherit;
+background:var(--card);
+color:var(--text);
+border:1px solid var(--line);
+border-radius:12px;
+padding:11px;
+min-width:0;
+}
+button,select{cursor:pointer}
+button.active{
+background:var(--green);
+color:#071c13;
+font-weight:bold;
+}
+body.light button.active{color:white}
+main{
+max-width:1000px;
+margin:auto;
+padding:14px;
+}
+.hero{
+background:linear-gradient(125deg,#07573b,#102d3e);
+border-radius:22px;
+padding:24px;
+color:white;
+position:relative;
+overflow:hidden;
+margin-bottom:16px;
+}
+.hero:after{
+content:"⚽";
+font-size:135px;
+opacity:.12;
+position:absolute;
+left:-20px;
+bottom:-30px;
+pointer-events:none;
+}
+.hero h1{
+font-size:25px;
+margin:12px 0;
+}
+.hero p{line-height:1.7;color:#d2eae0}
+.hero small{color:#7affc4}
+.card{
+background:var(--card);
+border:1px solid var(--line);
+padding:16px;
+border-radius:18px;
+margin-bottom:16px;
+}
+h2{font-size:19px;margin:5px 0 18px}
+.tabs{
+display:flex;
+gap:7px;
+margin-bottom:15px;
+}
+.tabs button{
+flex:1;
+font-size:14px;
+}
+.league{
+background:rgba(128,145,170,.11);
+padding:12px;
+font-weight:bold;
+font-size:14px;
+border-radius:10px;
+}
+.match{
+display:grid;
+grid-template-columns:1fr 80px 1fr;
+align-items:center;
+text-align:center;
+padding:20px 0;
+gap:5px;
+}
+.team{
+font-size:14px;
+font-weight:bold;
+}
+.team i{
+display:block;
+font-size:28px;
+font-style:normal;
+margin-bottom:8px;
+}
+.score{
+font-size:21px;
+font-weight:bold;
+direction:ltr;
+}
+.status{
+font-size:11px;
+color:var(--green);
+margin-top:7px;
+}
+.ad{
+min-height:85px;
+border:1px dashed var(--line);
+border-radius:14px;
+display:grid;
+place-items:center;
+color:var(--muted);
+font-size:12px;
+margin:15px 0;
+}
+.player{
+display:flex;
+align-items:center;
+gap:12px;
+padding:16px 0;
+border-bottom:1px solid var(--line);
+}
+.player:last-child{border:0}
+.avatar{
+width:45px;
+height:45px;
+display:grid;
+place-items:center;
+background:rgba(128,145,170,.13);
+border-radius:50%;
+font-size:25px;
+}
+.player .info{flex:1}
+.player b{font-size:15px}
+.player small{
+display:block;
+margin-top:6px;
+color:var(--muted);
+}
+.green{color:var(--green)}
+.blue{color:var(--blue)}
+nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:var(--card);
+border-top:1px solid var(--line);
+display:flex;
+justify-content:center;
+padding:7px 3px;
+padding-bottom:max(8px,env(safe-area-inset-bottom));
+z-index:10;
+}
+nav button{
+border:0;
+flex:1;
+max-width:200px;
+font-size:12px;
+padding:6px 2px;
+color:var(--muted);
+}
+nav button.selected{color:var(--green)}
+nav button span{
+display:block;
+font-size:22px;
+margin-bottom:5px;
+}
+.compare{
+display:flex;
+gap:8px;
+align-items:center;
+margin:20px 0;
+}
+.compare select{flex:1;width:42%}
+.row{margin:24px 0}
+.values{
+display:flex;
+justify-content:space-between;
+font-size:14px;
+margin-bottom:10px;
+}
+.bar{
+height:10px;
+display:flex;
+border-radius:15px;
+overflow:hidden;
+}
+.bar div:first-child{background:var(--green)}
+.bar div:last-child{background:var(--blue)}
+.search{width:100%;margin-bottom:12px}
+.note{
+font-size:12px;
+color:var(--muted);
+line-height:1.8;
+text-align:center;
+padding:12px;
+}
+footer{
+text-align:center;
+font-size:13px;
+color:var(--muted);
+padding:18px;
+}
+[hidden]{display:none!important}
+@media(min-width:750px){
+.hero h1{font-size:36px}
+.grid{
+display:grid;
+grid-template-columns:1.6fr 1fr;
+gap:16px;
+align-items:start;
+}
+}
+@media(max-width:360px){
+.logo{font-size:19px}
+.top{padding:12px 8px}
+select,button{padding:9px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="top">
+<div class="logo">⚽ Kora<span>Stats</span></div>
+<div>
+<select id="lang" aria-label="Language">
+<option value="ar">العربية</option>
+<option value="fr">Français</option>
+<option value="en">English</option>
+</select>
+<button id="theme" aria-label="Theme">☀️</button>
+</div>
+</div>
+</header>
+
+<main>
+
+<section id="home">
+<div class="hero">
+<small>⚡ KORASTATS</small>
+<h1 data-t="title"></h1>
+<p data-t="subtitle"></p>
+<button class="active" onclick="page('comparison')"
+data-t="start"></button>
+</div>
+
+<div class="note" data-t="demo"></div>
+
+<div class="ad" data-t="ad"></div>
+
+<div class="grid">
+<div class="card">
+<h2 data-t="matches"></h2>
+
+<div class="tabs" id="dates">
+<button onclick="changeDay(-1)" data-t="yesterday"></button>
+<button onclick="changeDay(0)" class="active"
+data-t="today"></button>
+<button onclick="changeDay(1)"
+data-t="tomorrow"></button>
+</div>
+
+<div id="games"></div>
+</div>
+
+<div>
+<div class="card">
+<h2 data-t="top"></h2>
+<div id="scorers"></div>
+</div>
+
+<div class="ad" data-t="ad"></div>
+</div>
+</div>
+</section>
+
+<section id="players" hidden>
+<div class="card">
+<h2 data-t="players"></h2>
+<input type="search" id="search" class="search">
+<div id="playerList"></div>
+</div>
+</section>
+
+<section id="comparison" hidden>
+<div class="card">
+<h2 data-t="compare"></h2>
+
+<div class="tabs" id="types">
+<button class="active" onclick="setType(0)"
+data-t="players"></button>
+<button onclick="setType(1)"
+data-t="clubs"></button>
+<button onclick="setType(2)"
+data-t="countries"></button>
+</div>
+
+<div class="compare">
+<select id="first" aria-label="First"></select>
+<b class="green">VS</b>
+<select id="second" aria-label="Second"></select>
+</div>
+
+<div id="stats"></div>
+</div>
+</section>
+
+<section id="teams" hidden>
+<div class="card">
+<h2 data-t="clubs"></h2>
+<div id="clubList"></div>
+</div>
+<div class="card">
+<h2 data-t="countries"></h2>
+<div id="countryList"></div>
+</div>
+</section>
+
+<div class="ad" data-t="ad"></div>
+<div class="note" data-t="demo"></div>
+</main>
+
+<nav>
+<button class="selected" onclick="page('home')"
+data-page="home">
+<span>🏠</span><b data-t="home"></b>
+</button>
+
+<button onclick="page('players')" data-page="players">
+<span>👤</span><b data-t="players"></b>
+</button>
+
+<button onclick="page('teams')" data-page="teams">
+<span>🏆</span><b data-t="teams"></b>
+</button>
+
+<button onclick="page('comparison')"
+data-page="comparison">
+<span>⚔️</span><b data-t="compare"></b>
+</button>
+</nav>
+
+<footer>
+<strong>⚽ KoraStats © 2026</strong>
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const words={
+ar:{
+title:"كرة القدم بلغة الأرقام",
+subtitle:"تابع النتائج واكتشف الإحصائيات وقارن بين نجومك المفضلين.",
+start:"⚔️ ابدأ المقارنة",
+home:"الرئيسية",
+matches:"⚽ نتائج المباريات",
+today:"اليوم",
+yesterday:"أمس",
+tomorrow:"غداً",
+top:"🔥 أبرز الهدافين",
+players:"اللاعبون",
+teams:"الفرق",
+clubs:"الأندية",
+countries:"المنتخبات",
+compare:"المقارنة",
+ad:"مساحة إعلانية",
+demo:"نسخة تجريبية — الأرقام والنتائج توضيحية وليست مباشرة.",
+finished:"انتهت",
+upcoming:"لم تبدأ",
+goals:"الأهداف",
+assists:"صناعة الأهداف",
+played:"المباريات",
+rating:"التقييم",
+wins:"الانتصارات",
+lost:"الهزائم",
+draws:"التعادلات",
+search:"ابحث عن لاعب...",
+different:"اختر اسمين مختلفين",
+empty:"لا توجد نتائج"
+},
+fr:{
+title:"Le football en chiffres",
+subtitle:"Résultats, statistiques et comparaisons de vos joueurs préférés.",
+start:"⚔️ Comparer",
+home:"Accueil",
+matches:"⚽ Résultats",
+today:"Aujourd’hui",
+yesterday:"Hier",
+tomorrow:"Demain",
+top:"🔥 Buteurs",
+players:"Joueurs",
+teams:"Équipes",
+clubs:"Clubs",
+countries:"Sélections",
+compare:"Comparer",
+ad:"Publicité",
+demo:"Version de démonstration. Données fictives, non diffusées en direct.",
+finished:"Terminé",
+upcoming:"À venir",
+goals:"Buts",
+assists:"Passes décisives",
+played:"Matchs",
+rating:"Note",
+wins:"Victoires",
+lost:"Défaites",
+draws:"Nuls",
+search:"Rechercher un joueur...",
+different:"Choisissez deux noms différents",
+empty:"Aucun résultat"
+},
+en:{
+title:"Football in numbers",
+subtitle:"Explore results, statistics and compare your favorite stars.",
+start:"⚔️ Compare now",
+home:"Home",
+matches:"⚽ Match results",
+today:"Today",
+yesterday:"Yesterday",
+tomorrow:"Tomorrow",
+top:"🔥 Top scorers",
+players:"Players",
+teams:"Teams",
+clubs:"Clubs",
+countries:"Nations",
+compare:"Compare",
+ad:"Advertisement",
+demo:"Demo version — illustrative statistics and scores, not live data.",
+finished:"Finished",
+upcoming:"Upcoming",
+goals:"Goals",
+assists:"Assists",
+played:"Matches",
+rating:"Rating",
+wins:"Wins",
+lost:"Losses",
+draws:"Draws",
+search:"Search players...",
+different:"Choose two different names",
+empty:"No results"
+}
+};
+
+let language=localStorage.getItem("kslang")||"ar";
+if(!words[language])language="ar";
+let day=0;
+let type=0;
+
+const t=k=>words[language][k];
+const n=x=>language==="ar"?x[0]:
+language==="fr"?x[2]:x[1];
+
+const players=[
+["ليونيل ميسي","Lionel Messi","Lionel Messi","🇦🇷",30,24,17,8.7],
+["كريستيانو رونالدو","Cristiano Ronaldo","Cristiano Ronaldo","🇵🇹",30,28,8,8.3],
+["رياض محرز","Riyad Mahrez","Riyad Mahrez","🇩🇿",29,14,18,8.1],
+["محمد صلاح","Mohamed Salah","Mohamed Salah","🇪🇬",30,27,15,8.5],
+["كيليان مبابي","Kylian Mbappé","Kylian Mbappé","🇫🇷",30,29,9,8.4],
+["هالاند","Erling Haaland","Erling Haaland","🇳🇴",28,26,6,8.2],
+["لامين يامال","Lamine Yamal","Lamine Yamal","🇪🇸",29,15,19,8.4],
+["أمين غويري","Amine Gouiri","Amine Gouiri","🇩🇿",28,17,8,7.8],
+["محمد الأمين عمورة","Mohamed Amoura","Mohamed Amoura","🇩🇿",28,16,10,7.9],
+["أشرف حكيمي","Achraf Hakimi","Achraf Hakimi","🇲🇦",30,6,11,8.0]
+];
+
+const clubs=[
+["ريال مدريد","Real Madrid","Real Madrid","⚪",30,23,5,2,76],
+["برشلونة","Barcelona","Barcelone","🔵",30,22,4,4,81],
+["مولودية الجزائر","MC Alger","MC Alger","🟢",30,20,7,3,52],
+["اتحاد العاصمة","USM Alger","USM Alger","🔴",30,18,8,4,48],
+["شبيبة القبائل","JS Kabylie","JS Kabylie","🟡",30,17,9,4,45],
+["شباب بلوزداد","CR Belouizdad","CR Belouizdad","🔴",30,19,7,4,50],
+["ليفربول","Liverpool","Liverpool","🔴",30,21,6,3,73],
+["مانشستر سيتي","Man City","Man City","🔷",30,20,6,4,71],
+["الأهلي المصري","Al Ahly","Al Ahly","🦅",30,22,6,2,62],
+["الزمالك","Zamalek","Zamalek","⚪",30,19,6,5,56],
+["الهلال","Al Hilal","Al Hilal","🔵",30,24,4,2,82],
+["النصر","Al Nassr","Al Nassr","🟡",30,21,5,4,75]
+];
+
+const countries=[
+["الجزائر","Algeria","Algérie","🇩🇿",20,15,3,2,46],
+["المغرب","Morocco","Maroc","🇲🇦",20,16,3,1,48],
+["تونس","Tunisia","Tunisie","🇹🇳",20,12,5,3,33],
+["مصر","Egypt","Égypte","🇪🇬",20,14,4,2,40],
+["السعودية","Saudi Arabia","Arabie saoudite","🇸🇦",20,12,4,4,34],
+["فرنسا","France","France","🇫🇷",20,15,3,2,45],
+["البرازيل","Brazil","Brésil","🇧🇷",20,14,3,3,47],
+["الأرجنتين","Argentina","Argentine","🇦🇷",20,17,2,1,50],
+["إسبانيا","Spain","Espagne","🇪🇸",20,16,2,2,52],
+["البرتغال","Portugal","Portugal","🇵🇹",20,15,3,2,48]
+];
+
+const leagues=[
+["الدوري الجزائري","Algerian League","Ligue 1 Algérie","🇩🇿",2,3],
+["الدوري الإسباني","La Liga","Liga","🇪🇸",0,1],
+["الدوري الإنجليزي","Premier League","Premier League","🏴",6,7],
+["الدوري المصري","Egyptian League","Ligue égyptienne","🇪🇬",8,9],
+["الدوري السعودي","Saudi League","Ligue saoudienne","🇸🇦",10,11]
+];
+
+const scores={
+"-1":["2 - 0","3 - 1","1 - 2","2 - 2","3 - 0"],
+"0":["1 - 0","2 - 1","19:00","20:00","21:00"],
+"1":["17:00","21:00","18:30","19:00","20:30"]
+};
+
+function page(id){
+document.querySelectorAll("main section").forEach(s=>{
+s.hidden=s.id!==id;
+});
+document.querySelectorAll("nav button").forEach(b=>{
+b.classList.toggle("selected",b.dataset.page===id);
+});
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function changeDay(d){
+day=d;
+document.querySelectorAll("#dates button").forEach((b,i)=>{
+b.classList.toggle("active",i===d+1);
+});
+renderGames();
+}
+
+function renderGames(){
+$("games").innerHTML=leagues.map((l,i)=>{
+const a=clubs[l[4]],b=clubs[l[5]];
+const s=scores[day][i];
+return `
+<div class="league">${l[3]} ${n(l)}</div>
+<div class="match">
+<div class="team">
+<i>${a[3]}</i>${n(a)}
+</div>
+<div>
+<div class="score">${s}</div>
+<div class="status">
+${s.includes(":")?t("upcoming"):t("finished")}
+</div>
+</div>
+<div class="team">
+<i>${b[3]}</i>${n(b)}
+</div>
+</div>`;
+}).join("");
+}
+
+function playerCard(p){
+return `
+<div class="player">
+<div class="avatar">${p[3]}</div>
+<div class="info">
+<b>${n(p)}</b>
+<small>${t("played")}: ${p[4]}</small>
+<small>${t("assists")}: ${p[6]}</small>
+</div>
+<div>
+<b class="green">${p[5]} ⚽</b>
+<small>⭐ ${p[7]}</small>
+</div>
+</div>`;
+}
+
+function renderPlayers(){
+const q=$("search").value.trim().toLowerCase();
+const sorted=[...players].sort((a,b)=>b[5]-a[5]);
+$("scorers").innerHTML=sorted.slice(0,5)
+.map(playerCard).join("");
+
+const filtered=sorted.filter(p=>
+p.slice(0,3).some(v=>v.toLowerCase().includes(q)));
+
+$("playerList").innerHTML=
+filtered.map(playerCard).join("")||t("empty");
+}
+
+function renderTeams(data,id){
+$(id).innerHTML=data.map(x=>`
+<div class="player">
+<div class="avatar">${x[3]}</div>
+<div class="info">
+<b>${n(x)}</b>
+<small>${t("played")}: ${x[4]}</small>
+<small>${t("wins")}: ${x[5]}</small>
+</div>
+<b class="green">${x[8]} ⚽</b>
+</div>`).join("");
+}
+
+function setType(k){
+type=k;
+document.querySelectorAll("#types button").forEach((b,i)=>{
+b.classList.toggle("active",i===k);
+});
+fillSelect();
+}
+
+function fillSelect(){
+const data=[players,clubs,countries][type];
+const options=data.map((x,i)=>
+`<option value="${i}">${x[3]} ${n(x)}</option>`
+).join("");
+$("first").innerHTML=options;
+$("second").innerHTML=options;
+$("first").value=0;
+$("second").value=1;
+updateStats();
+}
+
+function updateStats(){
+const data=[players,clubs,countries][type];
+const a=data[$("first").value];
+const b=data[$("second").value];
+
+if(a===b){
+$("stats").textContent=t("different");
+return;
+}
+
+const fields=type===0?
+["played","goals","assists","rating"]:
+["played","wins","draws","lost","goals"];
+
+$("stats").innerHTML=fields.map((k,i)=>{
+const x=a[i+4],y=b[i+4];
+const percent=x+y?100*x/(x+y):50;
+
+return `
+<div class="row">
+<div class="values">
+<b class="green">${x}</b>
+<span>${t(k)}</span>
+<b class="blue">${y}</b>
+</div>
+<div class="bar">
+<div style="width:${percent}%"></div>
+<div style="width:${100-percent}%"></div>
+</div>
+</div>`;
+}).join("");
+}
+
+function render(){
+document.documentElement.lang=language;
+document.documentElement.dir=language==="ar"?"rtl":"ltr";
+document.title="KoraStats | "+t("title");
+
+document.querySelectorAll("[data-t]").forEach(el=>{
+el.textContent=t(el.dataset.t);
+});
+
+$("lang").value=language;
+$("search").placeholder=t("search");
+
+renderGames();
+renderPlayers();
+renderTeams(clubs,"clubList");
+renderTeams(countries,"countryList");
+fillSelect();
+}
+
+$("lang").onchange=e=>{
+language=e.target.value;
+localStorage.setItem("kslang",language);
+render();
+};
+
+$("search").oninput=renderPlayers;
+$("first").onchange=updateStats;
+$("second").onchange=updateStats;
+
+function setTheme(light){
+document.body.classList.toggle("light",light);
+$("theme").textContent=light?"🌙":"☀️";
+localStorage.setItem("kstheme",light?"light":"dark");
+}
+
+$("theme").onclick=()=>{
+setTheme(!document.body.classList.contains("light"));
+};
+
+setTheme(localStorage.getItem("kstheme")==="light");
+render();
+</script>
+
+</body>
+</html>
