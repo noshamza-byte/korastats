@@ -1,0 +1,62 @@
+name: KoraStats Update
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update Matches
+        env:
+          API_KEY: ${{ secrets.FOOTBALL_API_KEY }}
+          SECRET: ${{ secrets.KORASTATS_SECRET }}
+        run: |
+          node <<'JS'
+          (async()=>{
+            const key=process.env.API_KEY.trim();
+            const secret=process.env.SECRET.trim();
+            if(!key||!secret) throw Error("Missing secret");
+
+            const date=new Intl.DateTimeFormat("sv-SE",{
+              timeZone:"Africa/Algiers"
+            }).format(new Date());
+
+            const url="https://v3.football.api-sports.io/fixtures?date="+date+"&timezone=Africa%2FAlgiers";
+
+            const r=await fetch(url,{
+              headers:{"x-apisports-key":key}
+            });
+
+            const d=await r.json();
+
+            if(!r.ok||Object.keys(d.errors||{}).length||!Array.isArray(d.response))
+              throw Error("Football API error");
+
+            console.log("Date:",date);
+            console.log("Matches:",d.response.length);
+
+            const s=await fetch("https://korastats-api.noshamzaff.workers.dev/update",{
+              method:"POST",
+              headers:{
+                "Authorization":"Bearer "+secret,
+                "Content-Type":"application/json"
+              },
+              body:JSON.stringify({
+                date,
+                matches:d.response,
+                available:true,
+                updated:new Date().toISOString()
+              })
+            });
+
+            console.log("Cloudflare:",s.status);
+            if(!s.ok) throw Error("Upload failed");
+            const result=await s.json();
+            if(!result.success||result.count!==d.response.length)
+              throw Error("Storage verification failed");
+            console.log("SUCCESS:",result.count);
+          })();
+          JS
